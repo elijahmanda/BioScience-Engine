@@ -17,5 +17,5 @@ To work on the interface, run `BIO_TOKEN=dev bio app --no-browser` and, in `fron
 
 `python tools/build_demo.py` builds the view-only online demo into `site/`.
 
-Huh7 sequence 02 is held out. Score it, but never tune anything on it. Change an accuracy number
+Huh7 sequence 02, HeLa and GOWT1 are held out. Score them, but never tune anything on them. Change an accuracy number
 in the README only from a fresh `bio benchmark`.
