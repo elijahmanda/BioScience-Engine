@@ -3,7 +3,7 @@
 Real screens of the running app, at two or three times normal resolution, ready for a portfolio.
 `python tools/make_screenshots.py` takes them all again after a change.
 
-Pictures with `real-huh7` in the name show the Fluo-C2DL-Huh7 data by the Ralf Bartenschlager lab,
+`home.jpg` (one thumbnail) and the pictures with `real-huh7` in the name show the Fluo-C2DL-Huh7 data by the Ralf Bartenschlager lab,
 Heidelberg, from the Cell Tracking Challenge; keep that credit when you use them. The others show
 synthetic movies made by this software, and their conditions are simulated.
 
