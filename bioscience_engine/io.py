@@ -44,6 +44,7 @@ class Movie:
     frame_interval_s: float | None = None
     channel_names: list[str] = field(default_factory=list)
     source: str = ""
+    axes: str | None = None  # set when the reader was told the axis order
     files: list[Path] = field(default_factory=list)
 
     def __post_init__(self) -> None:
@@ -353,6 +354,7 @@ def open_movie(
         )
     if movie.dtype.kind not in "uif":
         raise MovieError(f"unsupported pixel type {movie.dtype}")
+    movie.axes = axes
     return movie.calibrated(pixel_size_um, frame_interval_s)
 
 

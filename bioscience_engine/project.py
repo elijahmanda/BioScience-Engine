@@ -4,6 +4,7 @@ experiment.bio/
     project.json        settings, versions, input checksum, tracks, events
     labels/t0000.tif    pixel value = track id; opens in Fiji or napari
     nuclei/t0000.tif    nucleus masks, from whole-cell methods only
+    measurements-r0.csv raw measurements of every cell, redone after edits
     edits.jsonl         one line per manual change
     history/            what undo needs
 """
@@ -146,6 +147,8 @@ class Project:
             for old in ("labels", "nuclei", "history"):
                 shutil.rmtree(folder / old, ignore_errors=True)
             (folder / "edits.jsonl").unlink(missing_ok=True)
+            for old_table in folder.glob("measurements-r*.csv"):
+                old_table.unlink()
         (folder / "labels").mkdir(parents=True, exist_ok=True)
         source = Path(movie.source) if movie.source else None
         if source is None:
@@ -160,6 +163,7 @@ class Project:
                 "path": str(source.resolve().relative_to(folder.resolve()) if inside
                             else source.resolve()),
                 "sha256": movie.checksum(),
+                "axes": movie.axes,
                 "shape": list(movie.shape),
                 "dtype": str(movie.dtype),
                 "pixel_size_um": movie.pixel_size_um,
@@ -184,6 +188,8 @@ class Project:
             project.labels[t] = result.labels[t]
             if project.nuclei is not None and result.nuclei is not None:
                 project.nuclei[t] = result.nuclei[t]
+        project._set_tables(result.table)
+        project._store_tables(result.table)
         project.save()
         return project
 
@@ -247,7 +253,11 @@ class Project:
         return [t for t in range(self.n_frames) if track_id in self.present(t)]
 
     def frames_changed(self, frames: list[int]) -> None:
-        """Forget what was derived from frames that were edited."""
+        """Forget what was derived from frames that were edited. Save the project after this."""
+        if not frames:
+            return
+        self._load_tables()
+        self.meta["revision"] = self.meta.get("revision", 0) + 1
         for t in frames:
             self._tables.pop(t, None)
             if self._present is not None:
@@ -256,6 +266,7 @@ class Project:
     def measurements(self) -> pd.DataFrame:
         """Raw measurements of every cell in every frame; only edited frames are redone."""
         with self.lock:
+            self._load_tables()
             missing = [t for t in range(self.n_frames) if t not in self._tables]
             if missing:
                 channels = raw_channels(self.movie, self.config)
@@ -264,7 +275,31 @@ class Project:
                     labels = self.labels[t].astype(np.int32)
                     self._tables[t] = measure_frame(labels, channels(t), t, core)
             tables = [self._tables[t] for t in range(self.n_frames) if len(self._tables[t])]
-            return pd.concat(tables, ignore_index=True) if tables else pd.DataFrame()
+            out = pd.concat(tables, ignore_index=True) if tables else pd.DataFrame()
+            if missing:
+                self._store_tables(out)
+            return out
+
+    @property
+    def _table_file(self) -> Path:
+        # The revision is in the name, so a table can never be taken for a newer one.
+        return self.folder / f"measurements-r{self.meta.get('revision', 0)}.csv"
+
+    def _load_tables(self) -> None:
+        if not self._tables and self._table_file.exists():
+            whole = pd.read_csv(self._table_file)
+            self._set_tables(whole)
+
+    def _set_tables(self, whole: pd.DataFrame) -> None:
+        parts = dict(iter(whole.groupby("frame"))) if len(whole) else {}
+        empty = whole.iloc[:0]
+        self._tables = {t: parts.get(t, empty) for t in range(self.n_frames)}
+
+    def _store_tables(self, whole: pd.DataFrame) -> None:
+        if len(whole):
+            for old in self.folder.glob("measurements-r*.csv"):
+                old.unlink()
+            write_atomically(self._table_file, whole.to_csv(index=False))
 
     def edits(self) -> list[dict]:
         file = self.folder / "edits.jsonl"
