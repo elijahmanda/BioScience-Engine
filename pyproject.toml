@@ -79,6 +79,7 @@ ignore = ["RUF001", "RUF002", "RUF003", "S101", "SIM108", "E731", "S314", "S310"
 "tools/*" = ["S"]
 
 [tool.mypy]
+plugins = ["pydantic.mypy"]
 python_version = "3.12"
 ignore_missing_imports = true
 check_untyped_defs = false

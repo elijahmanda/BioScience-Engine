@@ -70,7 +70,7 @@ act on this one structure, so there is no second copy to fall out of step.
 - **Built front end is committed** so `pip install` from source needs no Node;
   CI rebuilds it and fails if it differs.
 - **Hosted demo is static**: the same front end on a recorded synthetic project.
-  It never receives anyone's data.
+  It never receives anyone's data. `tools/build_demo.py` records it; publishing is manual.
 
 ## Validation protocol
 

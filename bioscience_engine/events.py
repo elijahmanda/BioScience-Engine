@@ -149,9 +149,9 @@ def reject_weak_divisions(
             labels[t][labels[t] == heir] = d.parent
         table.loc[table["label"] == heir, "label"] = d.parent
         tracks[d.parent].end = tracks[heir].end
-        for t in tracks:
-            if t.parent == heir:
-                t.parent = d.parent
+        for track in tracks:
+            if track.parent == heir:
+                track.parent = d.parent
         tracks.remove(heir)
     return len(weak)
 

@@ -1,0 +1,21 @@
+# Contributing
+
+```bash
+pip install -e ".[dev,dl]"
+pytest -n auto                 # includes accuracy floors on real movies
+ruff check . && ruff format --check . && mypy
+
+cd frontend
+npm ci
+npm test                       # unit tests
+npm run build                  # rebuilds the committed app; commit the result
+npm run e2e                    # drives the real app in a browser
+```
+
+To work on the interface, run `BIO_TOKEN=dev bio app --no-browser` and, in `frontend`,
+`BIO_TOKEN=dev npm run dev`.
+
+`python tools/build_demo.py` builds the view-only online demo into `site/`.
+
+Huh7 sequence 02 is held out. Score it, but never tune anything on it. Change an accuracy number
+in the README only from a fresh `bio benchmark`.

@@ -254,7 +254,7 @@ def _html(project: Project, facts, figs) -> str:
 
     events = analysis.event_table(project)
     event_rows = "".join(
-        f"<tr><td>{e(r.kind)}</td><td>{r.frame}</td><td>{r.track_id}</td><td>{e(r.daughters)}</td>"
+        f"<tr><td>{e(str(r.kind))}</td><td>{r.frame}</td><td>{r.track_id}</td><td>{e(str(r.daughters))}</td>"
         f"<td>{'checked by hand' if r.source == 'user' else f'{r.confidence:.2f}'}</td></tr>"
         for r in events.itertuples()
     )

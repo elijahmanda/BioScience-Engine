@@ -70,7 +70,7 @@ def cell_table(project: Project) -> pd.DataFrame:
     )
     for column in ("eccentricity", "solidity", "circularity", "orientation", "touches_border"):
         out[column] = raw[column]
-    for column in raw:
+    for column in map(str, raw):
         if column.split("_c")[-1].isdigit() or column.startswith("pearson"):
             out[column] = raw[column]
     for column in ("parent", "root", "generation", "cell_class"):
@@ -106,10 +106,11 @@ def track_table(project: Project, cells: pd.DataFrame | None = None) -> pd.DataF
     kids = project.tracks.children()
     divided = {d.parent for d in project.tracks.divisions()}
     died = {e.track_id for e in project.events if e.kind == "death"}
-    intensity = [c for c in cells if c.startswith(("net_c", "nuc_cyto_c"))]
+    intensity = [c for c in map(str, cells) if c.startswith(("net_c", "nuc_cyto_c"))]
     rows = []
-    for track_id, g in cells.groupby("track_id"):
-        t = project.tracks[int(track_id)]
+    for key, g in cells.groupby("track_id"):
+        track_id = int(str(key))
+        t = project.tracks[track_id]
         xy, frames = g[["x", "y"]].to_numpy(), g["frame"].to_numpy(int)
         steps = np.diff(xy, axis=0)
         length = np.hypot(*steps.T) if len(steps) else np.zeros(0)
@@ -127,7 +128,7 @@ def track_table(project: Project, cells: pd.DataFrame | None = None) -> pd.DataF
         elapsed = (frames[-1] - frames[0]) * u.per_frame
         rows.append(
             {
-                "track_id": int(track_id), "start": t.start, "end": t.end, "n_cells": len(g),
+                "track_id": track_id, "start": t.start, "end": t.end, "n_cells": len(g),
                 "gaps": int(frames[-1] - frames[0] + 1 - len(g)), "duration": elapsed,
                 "parent": t.parent, "generation": project.tracks.generation(t.id),
                 "n_daughters": len(kids.get(t.id, [])), "cell_class": t.cell_class,
@@ -290,7 +291,8 @@ def compare(projects: list[Project], metric: str = "mean_speed", level: str = "m
             f"Fewer than 3 {level}s in: {', '.join(small)}. No test was made with them."
         )
     usable = {k: v for k, v in samples.items() if len(v) >= 3}
-    pairs, overall = [], None
+    pairs: list[dict] = []
+    overall = None
     if len(usable) >= 2:
         for a, b in combinations(usable, 2):
             x, y = usable[a], usable[b]
@@ -302,8 +304,8 @@ def compare(projects: list[Project], metric: str = "mean_speed", level: str = "m
                     "p": 1.0 if same else float(stats.ttest_ind(x, y, equal_var=False).pvalue),
                 }
             )  # fmt: skip
-        for pair, p in zip(pairs, holm([q["p"] for q in pairs]), strict=True):
-            pair["p_adjusted"] = p
+        for pair, adjusted in zip(pairs, holm([q["p"] for q in pairs]), strict=True):
+            pair["p_adjusted"] = adjusted
         if len(usable) > 2:
             overall = {"test": "Kruskal-Wallis", "p": float(stats.kruskal(*usable.values()).pvalue)}
     return {

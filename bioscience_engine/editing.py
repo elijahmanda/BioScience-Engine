@@ -393,7 +393,7 @@ class Editor:
                 patches[f"before_{t}"] = old[y0:y1, x0:x1].astype(np.int32)
                 patches[f"after_{t}"] = frame[y0:y1, x0:x1].astype(np.int32)
                 boxes.append({"t": t, "box": [y0, y1, x0, x1]})
-            changed = [b["t"] for b in boxes]
+            changed = [t for t in frames if f"after_{t}" in patches]
             for t in changed:
                 self.p.labels[t] = frames[t]
             self.p.frames_changed(changed)
@@ -406,7 +406,7 @@ class Editor:
                 if int(stale.stem) >= number:
                     stale.unlink()
             if patches:
-                np.savez_compressed(self.history / f"{number:06d}.npz", **patches)
+                np.savez_compressed(self.history / f"{number:06d}.npz", **patches)  # type: ignore[arg-type]
             step = {"op": op, "frames": boxes, "before": before, "after": self._state()}
             (self.history / f"{number:06d}.json").write_text(json.dumps(step), encoding="utf-8")
             self.p.meta["edit_index"] = number
@@ -435,9 +435,10 @@ class Editor:
         )  # fmt: skip
         if change:
             change(tracks)
-        for t in tracks:
-            if t.parent and (t.parent not in tracks or tracks[t.parent].end >= t.start):
-                t.parent = 0
+        for track in tracks:
+            mother = track.parent
+            if mother and (mother not in tracks or tracks[mother].end >= track.start):
+                track.parent = 0
         return tracks
 
     def _sync_events(self, events: list[Event]) -> list[Event]:
