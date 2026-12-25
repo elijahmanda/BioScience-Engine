@@ -64,22 +64,28 @@ correction, so a result can be traced and repeated.
 
 ## How accurate it is
 
-Measured with the Cell Tracking Challenge scores, where 1 is perfect. Reproduce with
-`bio benchmark --huh7 data/Fluo-C2DL-Huh7.zip`.
+Measured with the Cell Tracking Challenge scores, where 1 is perfect, using each preset's default
+settings. `bio benchmark --huh7 data/Fluo-C2DL-Huh7.zip` repeats the Huh7 and synthetic rows. For
+the nuclei, get the data with `bio data get hela` or `gowt1`, then use `bio run` and `bio score`
+(`--margin 25` for HeLa, `50` for GOWT1).
 
 | Data | SEG | DET | TRA | LNK | Divisions found | Deaths found |
 |---|---|---|---|---|---|---|
-| Huh7 sequence 02, **never used for tuning** | 0.671 | 0.864 | 0.857 | 0.809 | 0 of 6 | no labels |
-| Huh7 sequence 01, used for tuning | 0.782 | 0.970 | 0.962 | 0.909 | 0 of 1 | no labels |
+| HeLa nuclei, 2 sequences, **never used for tuning** | 0.685, 0.750 | 0.911, 0.921 | 0.907, 0.915 | 0.874, 0.871 | 148 of 303 | no labels |
+| GOWT1 stem cell nuclei, 2 sequences, **never used for tuning** | 0.531, 0.728 | 0.905, 0.769 | 0.904, 0.765 | 0.899, 0.738 | 0 of 6 | no labels |
+| Huh7 whole cells, sequence 02, **never used for tuning** | 0.671 | 0.864 | 0.857 | 0.809 | 0 of 6 | no labels |
+| Huh7 whole cells, sequence 01, used for tuning | 0.782 | 0.970 | 0.962 | 0.909 | 0 of 1 | no labels |
 | 8 synthetic movies | 0.830 | 0.971 | 0.968 | 0.948 | 70 of 75 | 29 of 30 |
 
 SEG scores outlines, DET detection, TRA tracking and LNK linking.
 
 **Know the limits:**
 
-- **Divisions in Huh7 cells were all missed.** That stain does not light up dividing chromatin.
-  Division detection has only been shown to work on synthetic nuclei. Mark divisions by hand in
-  data like this.
+- **About half of real divisions are found, and only where the stain shows them.** In HeLa nuclei
+  148 of the 171 reported were right, out of 303. In Huh7 and GOWT1 all 13 real divisions were
+  missed. Check divisions by hand before you count them.
+- **Some movies need their settings adjusted.** With the defaults, in GOWT1 sequence 02 about a third of the objects
+  found were not marked cells.
 - **Death detection has only been tested on synthetic movies.** No real movie here has death labels.
   It reported 36 deaths where 30 were real. Treat them as suggestions to check.
 - **The deep model is not the default**, because it scored lower on the held-out Huh7 sequence
@@ -90,9 +96,13 @@ SEG scores outlines, DET detection, TRA tracking and LNK linking.
 
 ## Screens
 
-| Lineage | Results |
+| Correcting real cells | Lineage |
 |---|---|
-| ![Lineage trees](docs/images/lineage.jpg) | ![Measurements](docs/images/results.jpg) |
+| ![Correcting tracked Huh7 cells](docs/images/correct-real-huh7.jpg) | ![Lineage trees](docs/images/lineage.jpg) |
+| **Results** | **Comparing conditions** |
+| ![Measurements](docs/images/results.jpg) | ![Comparison](docs/images/compare.jpg) |
+
+[See every screen](docs/GALLERY.md), including dark mode and phone.
 
 ## Sample data
 

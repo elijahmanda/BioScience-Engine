@@ -75,7 +75,7 @@ act on this one structure, so there is no second copy to fall out of step.
 ## Validation protocol
 
 Huh7 sequence 01 and synthetic movies are for tuning. **Huh7 sequence 02 is held
-out**: scored, never tuned on. Death detection has no real labels here, so it is
+out**: scored, never tuned on. So are the HeLa and GOWT1 nuclei. Death detection has no real labels here, so it is
 validated on synthetic movies only, and labelled that way wherever it appears.
 
 ## Stages
