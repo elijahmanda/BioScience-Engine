@@ -95,7 +95,8 @@ class Recent:
     """A small cache of things that are slow to open."""
 
     def __init__(self, size: int):
-        self.size, self._items, self._lock = size, OrderedDict(), Lock()
+        self.size, self._lock = size, Lock()
+        self._items: OrderedDict = OrderedDict()
 
     def get(self, key, make):
         with self._lock:

@@ -34,7 +34,7 @@ def measure_frame(
         | (table["bbox-3"] == w)
     )  # fmt: skip
     ids = table["label"].to_numpy()
-    table = table.drop(columns=[c for c in table if c.startswith("bbox")])
+    table = table.drop(columns=[c for c in table if str(c).startswith("bbox")])
     flat = labels.ravel()
     outside = flat == 0
     count = np.bincount(flat).clip(1)

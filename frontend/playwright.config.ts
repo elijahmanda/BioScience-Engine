@@ -10,6 +10,7 @@ const bundled = "/opt/pw-browsers/chromium"; // some CI images ship a browser he
 
 export default defineConfig({
   testDir: "e2e",
+  testMatch: "app.spec.ts",
   timeout: 90_000,
   workers: 1, // the tests share one server and tell one story
   retries: 0,

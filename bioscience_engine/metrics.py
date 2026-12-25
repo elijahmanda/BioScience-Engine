@@ -30,8 +30,8 @@ def _overlaps(truth: np.ndarray, result: np.ndarray):
     ids_t, inv_t = np.unique(truth, return_inverse=True)
     ids_r, inv_r = np.unique(result, return_inverse=True)
     n = len(ids_r)
-    table = np.bincount(inv_t.ravel() * n + inv_r.ravel(), minlength=len(ids_t) * n)
-    table = table.reshape(len(ids_t), n)
+    counts = np.bincount(inv_t.ravel() * n + inv_r.ravel(), minlength=len(ids_t) * n)
+    table = counts.reshape(len(ids_t), n)
     area_t, area_r = table.sum(1), table.sum(0)
     kt, kr = ids_t != 0, ids_r != 0
     return ids_t[kt], area_t[kt], ids_r[kr], area_r[kr], table[np.ix_(kt, kr)]

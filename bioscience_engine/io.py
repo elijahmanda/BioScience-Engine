@@ -10,6 +10,7 @@ from collections import OrderedDict
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from pathlib import Path
+from typing import cast
 
 import numpy as np
 import tifffile
@@ -29,6 +30,9 @@ _TIME_S = {
 
 class MovieError(ValueError):
     """The input cannot be read as a movie; the message says what to do."""
+
+
+Shape = tuple[int, int, int, int, int]
 
 
 @dataclass
@@ -183,7 +187,7 @@ def _tiff_calibration(tif: tifffile.TiffFile) -> dict:
     ij = tif.imagej_metadata or {}
     if ij:
         factor = _LENGTH_UM.get(str(ij.get("unit", "")).lower())
-        tag = tif.pages[0].tags.get("XResolution")
+        tag = getattr(tif.pages[0], "tags", {}).get("XResolution")
         if factor and tag and tag.value[0]:
             out["pixel_size_um"] = tag.value[1] / tag.value[0] * factor
         if factor and ij.get("spacing"):
@@ -235,7 +239,7 @@ def _open_tiff(path: Path, axes: str | None) -> Movie:
     if len(names) != full[1]:
         names = []
     return Movie(
-        path.name.split(".")[0], full, np.dtype(dtype), read,
+        path.name.split(".")[0], cast(Shape, full), np.dtype(dtype), read,
         channel_names=names, source=str(path), files=[path], **meta,
     )  # fmt: skip
 
@@ -248,7 +252,7 @@ def _read_image(path: Path) -> np.ndarray:
 
         with Image.open(path) as img:
             if img.mode in ("1", "P", "RGBA", "LA", "CMYK"):
-                img = img.convert("RGB" if img.mode != "1" else "L")
+                return np.asarray(img.convert("RGB" if img.mode != "1" else "L"))
             return np.asarray(img)
     except Exception as err:
         size = path.stat().st_size if path.exists() else 0
@@ -287,9 +291,9 @@ def _open_folder(folder: Path) -> Movie:
         multi = any(None not in axes_found[a] and len(set(axes_found[a])) > 1 for a in ("C", "Z"))
         if multi:
             level = {
-                a: {v: i for i, v in enumerate(sorted(set(vals), key=int))}
+                a: {v: i for i, v in enumerate(sorted({v for v in vals if v}, key=int))}
                 if None not in vals
-                else None
+                else {}
                 for a, vals in axes_found.items()
             }
             for i, p in enumerate(files):
@@ -311,7 +315,7 @@ def _open_folder(folder: Path) -> Movie:
                 raise MovieError(f"{name}: frame {t} has a different size from the first frame")
             return np.stack(planes)
 
-        return Movie(name, (nt, nc, nz, *first.shape), first.dtype, read, **meta)
+        return Movie(name, cast(Shape, (nt, nc, nz, *first.shape)), first.dtype, read, **meta)
 
     if first.ndim == 3:
         # RGB images are three channels; any other 3D file is a z-stack.

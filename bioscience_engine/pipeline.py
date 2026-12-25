@@ -105,7 +105,7 @@ def run(movie: Movie, config: Config | None = None, progress: Progress | None = 
                 job.cancel()
             raise
     raw = np.stack([m for m, _ in masks])
-    nuclei = np.stack([k for _, k in masks]) if masks[0][1] is not None else None
+    nuclei = np.stack([k for _, k in masks if k is not None]) if masks[0][1] is not None else None
     n_split = 0
     if config.tracking.repair_merges and n > 2:
         raw, n_split = repair.split_merges(raw, [channels(t)[seg.channel] for t in range(n)])
