@@ -324,3 +324,30 @@ def test_command_line(movie_file, tmp_path, capsys):
     assert "already exists" in capsys.readouterr().err
     assert main(["models", "list"]) == 0 and "CC-BY-NC" in capsys.readouterr().out
     assert main(["data", "list"]) == 0
+
+
+def test_stored_measurements_follow_edits(project):
+    def fresh():
+        copy = Project.open(project.folder)
+        for old in copy.folder.glob("measurements-r*.csv"):
+            old.rename(old.with_suffix(".hidden"))
+        table = copy.measurements()
+        for new in copy.folder.glob("measurements-r*.csv"):
+            new.unlink()
+        for old in copy.folder.glob("*.hidden"):
+            old.rename(old.with_suffix(".csv"))
+        return table
+
+    def check():
+        reopened = Project.open(project.folder).measurements()
+        pd.testing.assert_frame_equal(reopened, fresh(), check_dtype=False)
+        pd.testing.assert_frame_equal(project.measurements(), reopened, check_dtype=False)
+
+    check()
+    editor = Editor(project)
+    editor.paint(1, [(4, 4)], 3)
+    check()
+    editor.undo()
+    editor.paint(3, [(6, 6)], 4)  # same number of edits as before the undo, other pixels
+    check()
+    assert len(list(project.folder.glob("measurements-r*.csv"))) == 1

@@ -216,3 +216,9 @@ impl/
 synthetic_data/
 temp/
 data/
+
+# Front end
+node_modules/
+frontend/test-results/
+frontend/playwright-report/
+site/
