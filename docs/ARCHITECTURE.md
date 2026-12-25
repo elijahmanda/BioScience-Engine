@@ -22,6 +22,7 @@ tracks, lineages and measurements. This is the plan the 1.0 rework is built to.
 file(s) -> io -> Movie(T,C,Z,Y,X + calibration)
         -> preprocess   projection, bleaching, background, denoise, drift
         -> segmentation registry: nuclei | cells | stardist | cellpose(plug-in)
+        -> repair       split objects that were merged for a few frames
         -> tracking     global (integer programme) | lap (frame-to-frame)
         -> events       division + death, each with a confidence
         -> Project      labels/*.tif, tracks.csv, project.json, edits.jsonl
@@ -81,9 +82,8 @@ validated on synthetic movies only, and labelled that way wherever it appears.
 
 Each stage is a commit that runs and passes its tests.
 
-1. Core: io, preprocessing, synthetic movies, config
-2. Segmentation and metrics, scored on Huh7
-3. Tracking, divisions, events, scored on Huh7 and synthetic
-4. Projects, editing, analysis, export, report, CLI
-5. Local server and browser app, every mode
-6. Docs, CI, packaging, static demo, README
+1. Engine: io, preprocessing, segmentation, tracking, events, metrics, synthetic
+   movies, scored on Huh7 and synthetic truth
+2. Projects, editing, analysis, export, report, command line
+3. Local server and browser app, every mode
+4. Docs, CI, packaging, static demo, README

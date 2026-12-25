@@ -65,10 +65,7 @@ import bioscience_engine as bio
 # Load and analyze time-lapse data
 pipeline = bio.Pipeline()
 pipeline.load_images("experiment_01/")
-pipeline.set_parameters(
-    min_cell_size=100,
-    detection_threshold=0.8
-)
+pipeline.set_parameters(min_cell_size=100, detection_threshold=0.8)
 
 # Execute complete analysis workflow
 pipeline.denoise()
