@@ -1,0 +1,77 @@
+{
+ "division": {
+  "features": [
+   "daughters_differ",
+   "area_gain",
+   "daughter_size",
+   "off_centre",
+   "parent_brightens",
+   "daughters_bright",
+   "daughters_last",
+   "same_side"
+  ],
+  "mean": [
+   0.23578,
+   0.19985,
+   -0.42873,
+   0.10388,
+   0.10846,
+   0.03209,
+   0.89433,
+   0.01374
+  ],
+  "scale": [
+   0.30614,
+   0.2502,
+   0.31164,
+   0.14627,
+   0.19857,
+   0.22595,
+   0.23724,
+   0.04024
+  ],
+  "weights": [
+   -0.47053,
+   -0.332,
+   -0.64838,
+   -1.53508,
+   0.48889,
+   0.26284,
+   0.66535,
+   -0.44369
+  ],
+  "bias": 0.8224,
+  "examples": 494,
+  "positives": 330
+ },
+ "death": {
+  "features": [
+   "shrinks",
+   "brightens",
+   "stops",
+   "breaks_up"
+  ],
+  "mean": [
+   1.04435,
+   0.15267,
+   -0.0905,
+   0.37277
+  ],
+  "scale": [
+   0.55388,
+   0.27697,
+   0.56305,
+   0.29525
+  ],
+  "weights": [
+   0.97421,
+   0.58059,
+   0.38547,
+   1.03962
+  ],
+  "bias": 1.51649,
+  "examples": 404,
+  "positives": 296
+ },
+ "fitted_on": "48 synthetic movies, seeds from 1000"
+}

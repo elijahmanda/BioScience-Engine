@@ -1,10 +1,8 @@
-"""
-BioScience Engine - Computational microscopy with OpenCV
-"""
+"""BioScience Engine: cell segmentation, tracking and analysis for microscopy movies."""
 
-from .pipeline import Pipeline, Trajectory
-from .detector import CellDetector
-from .tracker import CellTracker
+from .config import PRESETS, Config
+from .io import Movie, open_movie
+from .pipeline import Result, run
 
-__version__ = "0.2.0"
-__all__ = ['Pipeline', 'Trajectory', 'CellDetector', 'CellTracker']
+__version__ = "1.0.0"
+__all__ = ["PRESETS", "Config", "Movie", "Result", "__version__", "open_movie", "run"]

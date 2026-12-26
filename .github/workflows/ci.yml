@@ -1,0 +1,107 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  OMP_NUM_THREADS: "1"
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: mypy
+
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, python: "3.11" }
+          - { os: ubuntu-latest, python: "3.13" }
+          - { os: windows-latest, python: "3.12" }
+          - { os: macos-latest, python: "3.12" }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with: { python-version: "${{ matrix.python }}", cache: pip }
+      - run: pip install -e ".[dev,dl]"
+      - run: pytest -n auto
+
+  # The accuracy floors on real, hand-marked movies, downloaded from the Cell Tracking Challenge.
+  accuracy:
+    runs-on: ubuntu-latest
+    env:
+      BIOSCIENCE_ENGINE_HOME: ${{ github.workspace }}/.bio
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12", cache: pip }
+      - uses: actions/cache@v5
+        with: { path: .bio/data/huh7, key: huh7-v1 }
+      - run: pip install -e ".[dev]"
+      - run: bio data get huh7
+      - run: pytest -m real
+
+  app:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12", cache: pip }
+      - uses: actions/setup-node@v6
+        with: { node-version: 22, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: pip install -e ".[dev]"
+      - run: npm ci
+        working-directory: frontend
+      - run: npm test
+        working-directory: frontend
+      - run: npm run build
+        working-directory: frontend
+      - name: The committed build is up to date
+        run: |
+          git status --porcelain bioscience_engine/server/static
+          test -z "$(git status --porcelain bioscience_engine/server/static)"
+      - run: npx playwright install --with-deps chromium
+        working-directory: frontend
+      - run: npm run e2e
+        working-directory: frontend
+      - run: python tools/build_demo.py
+      - run: npm run e2e:demo
+        working-directory: frontend
+      - uses: actions/upload-artifact@v5
+        if: failure()
+        with: { name: browser-traces, path: frontend/test-results }
+
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - run: pip install build && python -m build
+      - name: The wheel works by itself
+        run: |
+          python -m venv /tmp/clean && /tmp/clean/bin/pip install dist/*.whl
+          cd /tmp && clean/bin/bio data get synthetic-demo
+          clean/bin/bio run ~/.bioscience-engine/data/synthetic-demo/movie.ome.tif --out demo.bio
+          clean/bin/bio export demo.bio csv html
+          clean/bin/python -c "from bioscience_engine.server import app; assert (app.STATIC / 'index.html').exists()"
+      - uses: actions/upload-artifact@v5
+        with: { name: dist, path: dist }
