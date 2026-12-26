@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0 (not released)
+## 1.0.0 (2026-12-26)
 
 A rewrite. Nothing from 0.2 keeps its old import path.
 
