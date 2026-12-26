@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import time
-import zipfile
 from dataclasses import asdict
 from pathlib import Path
 
@@ -57,16 +56,6 @@ def score_labels(labels, tracks, truth, truth_tracks, seg=None, margin=0, match_
             metrics.division_score(truth, truth_tracks, labels, tracks, max_distance=match_px)
         ),
     }
-
-
-def extract_huh7(archive: str | Path, target: str | Path) -> Path:
-    """Unpack the CTC archive once; returns the dataset folder."""
-    target = Path(target)
-    root = target / "Fluo-C2DL-Huh7"
-    if not (root / "02_GT" / "TRA" / "man_track.txt").exists():
-        with zipfile.ZipFile(archive) as z:
-            z.extractall(target)
-    return root
 
 
 def huh7(root: str | Path, sequence: str, config: Config | None = None) -> dict:

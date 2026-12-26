@@ -42,8 +42,22 @@ jobs:
       - uses: actions/setup-python@v6
         with: { python-version: "${{ matrix.python }}", cache: pip }
       - run: pip install -e ".[dev,dl]"
-      # Includes the accuracy floors on the hand-marked Huh7 movies.
       - run: pytest -n auto
+
+  # The accuracy floors on real, hand-marked movies, downloaded from the Cell Tracking Challenge.
+  accuracy:
+    runs-on: ubuntu-latest
+    env:
+      BIOSCIENCE_ENGINE_HOME: ${{ github.workspace }}/.bio
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12", cache: pip }
+      - uses: actions/cache@v5
+        with: { path: .bio/data/huh7, key: huh7-v1 }
+      - run: pip install -e ".[dev]"
+      - run: bio data get huh7
+      - run: pytest -m real
 
   app:
     runs-on: ubuntu-latest

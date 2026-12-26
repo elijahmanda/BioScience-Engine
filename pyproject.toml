@@ -7,7 +7,7 @@ name = "bioscience-engine"
 dynamic = ["version"]
 description = "Cell segmentation, tracking, lineage and motility analysis for time-lapse microscopy, with a local browser app."
 readme = "README.md"
-license = "MIT"
+license = "LicenseRef-Proprietary"
 license-files = ["LICENSE", "THIRD_PARTY.md"]
 authors = [{ name = "Elijah Manda" }]
 requires-python = ">=3.11"
@@ -59,7 +59,7 @@ include = ["bioscience_engine", "tests", "tools", "docs", "README.md", "LICENSE"
 testpaths = ["tests"]
 addopts = "-q --strict-markers"
 markers = [
-  "real: needs the Huh7 archive in data/",
+  "real: needs the Huh7 movies, from: bio data get huh7",
   "network: downloads a model",
 ]
 
