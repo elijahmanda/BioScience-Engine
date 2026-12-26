@@ -1,166 +1,125 @@
-# BioScience Engine - Computational Microscopy Analysis
+# BioScience Engine
 
-[![Python](https://img.shields.io/badge/Python-3.8+-blue.svg)](https://python.org)
-[![OpenCV](https://img.shields.io/badge/OpenCV-4.5+-green.svg)](https://opencv.org)
-[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+Find cells in time-lapse microscopy movies, follow them, correct the result by hand and measure
+what they did. It runs as an app in your browser, on your own computer: your images are never
+uploaded.
 
-A comprehensive computational microscopy platform for automated cell tracking and analysis across diverse biological research domains. Built on Python with OpenCV, NumPy, SciPy, and Pandas for seamless integration into scientific workflows.
+![Exploring a tracked movie](docs/images/explore.jpg)
 
-## Key Features
+## What it does
 
-- Automated cell detection and tracking across time-lapse sequences
-- Multi-channel fluorescence analysis for protein expression and localization
-- Cell division and apoptosis detection for proliferation studies
-- Advanced morphology analysis quantifying shape and structural features
-- Interactive visualization tools for result validation and exploration
-- Batch processing capabilities for high-throughput screening
+- **Reads** TIFF, OME-TIFF, ImageJ stacks, image folders and Cell Tracking Challenge folders:
+  8-bit, 16-bit and float, several channels, z-stacks, pixel size and frame interval.
+- **Finds** nuclei or whole cells with classical methods, or with the StarDist deep model.
+- **Follows** them with a global optimiser that closes gaps, repairs merged cells and links
+  mothers to daughters.
+- **Reports** divisions and deaths, each with a confidence.
+- **Lets you correct** everything: paint, erase, outline, cut, merge, swap, link daughters, mark
+  deaths, give classes. Every step can be undone.
+- **Measures** shape, intensity, speed, directionality, mean squared displacement and cell cycle
+  time, and compares conditions using movies as replicates.
+- **Exports** CSV, Excel, OME-TIFF labels, Cell Tracking Challenge folders, training pairs, and an
+  HTML or PDF report with a methods paragraph.
 
-## Primary Applications
+## Install
 
-### Cancer Research
-Track tumor cell migration, metastasis patterns, drug response testing, and quantify cell division rates under different treatment conditions.
-
-### Drug Discovery & Development
-Automate high-throughput screening, generate dose-response curves, assess toxicity, and measure time-to-effect for compound evaluation.
-
-### Stem Cell Research
-Monitor differentiation processes, track colony formation patterns, trace cell lineages, and ensure quality control in biomanufacturing.
-
-### Immunology Studies
-Analyze T-cell migration, study cell-cell interactions, monitor inflammatory responses, and evaluate vaccine efficacy.
-
-### Wound Healing & Regeneration
-Measure cell migration speeds, study collective cell movement patterns, and test tissue repair strategies.
-
-### Neuroscience
-Track neuron development, monitor synaptic plasticity, study neurodegeneration progression, and test neuroprotective compounds.
-
-### Microbiology
-Analyze bacterial growth dynamics, study antibiotic resistance, track cell division patterns, and monitor biofilm formation.
-
-## Installation
+You need permission to run it: see [Licence](#licence). It needs Python 3.11 or newer.
 
 ```bash
-# Prebuilt binary
-pip install bioscience-engine
-
-# From source
-git clone https://github.com/yourusername/bioscience-engine
+git clone https://github.com/elijahmanda/bioscience-engine
 cd bioscience-engine
-pip install -e .
+pip install .            # add the deep model with: pip install ".[dl]"
+bio app
 ```
 
-### Dependencies
-- OpenCV 4.5+
-- NumPy 1.21+
-- SciPy 1.7+
-- Pandas 1.3+
-- Matplotlib 3.4+
+This opens the app. Choose a sample movie on the first screen to try it without any data. The
+version called `bioscience-engine` on PyPI is an older one; install from this repository.
 
-## Usage Example
+## Ways to use it
+
+| Mode | For |
+|---|---|
+| Guided | Four steps from movie to tracks, with a live preview of the outlines |
+| Expert | Every setting, same live preview |
+| Correct | Hand correction, with a list of the places most worth checking |
+| Batch | A folder of movies with the same settings, each with its condition |
+| Command line | `bio run`, `bio batch`, `bio export`, `bio compare`, `bio score`, `bio benchmark` |
+| Python | See below |
 
 ```python
-import bioscience_engine as bio
+from bioscience_engine import PRESETS, open_movie
+from bioscience_engine.analysis import track_table
+from bioscience_engine.project import analyze
 
-# Load and analyze time-lapse data
-pipeline = bio.Pipeline()
-pipeline.load_images("experiment_01/")
-pipeline.set_parameters(
-    min_cell_size=100,
-    detection_threshold=0.8
-)
+movie = open_movie("movie.ome.tif")
+print(movie.shape, movie.pixel_size_um)
 
-# Execute complete analysis workflow
-pipeline.denoise()
-pipeline.detect_cells()
-trajectories = pipeline.track_cells()
-
-# Access comprehensive results
-print(f"Tracked {len(trajectories)} cells across {trajectories.time_points} frames")
-print(f"Detected {trajectories.division_events} cell divisions")
-print(f"Identified {trajectories.apoptosis_events} cell death events")
-
-# Export for further analysis
-trajectories.export_csv("cell_analysis_results.csv")
-trajectories.generate_report("experiment_summary.pdf")
+project = analyze(movie, "result.bio", PRESETS["nuclei"]["config"], condition="control")
+tracks = track_table(project)
+print(tracks[["track_id", "parent", "mean_speed", "directionality"]].head())
 ```
 
-## Analysis Pipeline
+A project folder keeps the settings, software versions, a checksum of the movie and every
+correction, so a result can be traced and repeated.
 
-The platform provides a complete workflow for computational microscopy:
+## How accurate it is
 
-```
-Image Loading -> Preprocessing -> Cell Detection -> Tracking -> Feature Extraction -> Visualization
-       |              |              |            |             |                  |
-   Multiple      Denoising      Segmentation  Trajectory    Morphology      Interactive
-   Formats       Registration   Multi-scale   Linking       Statistics      Plots & Videos
-```
+Measured with the Cell Tracking Challenge scores, where 1 is perfect, using each preset's default
+settings. `bio benchmark --huh7` downloads the Huh7 movies and repeats the Huh7 and synthetic rows. For
+the nuclei, get the data with `bio data get hela` or `gowt1`, then use `bio run` and `bio score`
+(`--margin 25` for HeLa, `50` for GOWT1).
 
-### Core Analysis Modules
+| Data | SEG | DET | TRA | LNK | Divisions found | Deaths found |
+|---|---|---|---|---|---|---|
+| HeLa nuclei, 2 sequences, **never used for tuning** | 0.685, 0.750 | 0.911, 0.921 | 0.907, 0.915 | 0.874, 0.871 | 148 of 303 | no labels |
+| GOWT1 stem cell nuclei, 2 sequences, **never used for tuning** | 0.531, 0.728 | 0.905, 0.769 | 0.904, 0.765 | 0.899, 0.738 | 0 of 6 | no labels |
+| Huh7 whole cells, sequence 02, **never used for tuning** | 0.671 | 0.864 | 0.857 | 0.809 | 0 of 6 | no labels |
+| Huh7 whole cells, sequence 01, used for tuning | 0.782 | 0.970 | 0.962 | 0.909 | 0 of 1 | no labels |
+| 8 synthetic movies | 0.830 | 0.971 | 0.968 | 0.948 | 70 of 75 | 29 of 30 |
 
-- Cell Detection: Multi-scale segmentation adapting to varying cell sizes and densities
-- Tracking Algorithm: Robust trajectory linking handling cell divisions and apoptosis
-- Morphology Analysis: Quantitative shape descriptors including area, circularity, eccentricity
-- Multi-channel Analysis: Fluorescence quantification and colocalization studies
-- Statistical Analysis: Built-in hypothesis testing and effect size calculations
+SEG scores outlines, DET detection, TRA tracking and LNK linking.
 
-## Advanced Capabilities
+**Know the limits:**
 
-### Cell Division Detection
-Automatically identify mitosis events and establish parent-daughter relationships with precise timing of division events.
+- **About half of real divisions are found, and only where the stain shows them.** In HeLa nuclei
+  148 of the 171 reported were right, out of 303. In Huh7 and GOWT1 all 13 real divisions were
+  missed. Check divisions by hand before you count them.
+- **Some movies need their settings adjusted.** With the defaults, in GOWT1 sequence 02 about a third of the objects
+  found were not marked cells.
+- **Death detection has only been tested on synthetic movies.** No real movie here has death labels.
+  It reported 36 deaths where 30 were real. Treat them as suggestions to check.
+- **The deep model is not the default**, because it scored lower on the held-out Huh7 sequence
+  (TRA 0.817 against 0.857).
+- **Segmentation is 2D.** Z-stacks are flattened first.
+- **Cellpose support is untested** with its real weights, which are for non-commercial use.
+- It is research software, not a medical device.
 
-### Apoptosis Detection
-Monitor cell death through shrinkage, membrane blebbing, intensity changes, and fragmentation patterns.
+## Screens
 
-### Multi-Channel Support
-Analyze fluorescence across brightfield, GFP, RFP, DAPI and other channels for comprehensive protein expression studies.
+| Correcting real cells | Lineage |
+|---|---|
+| ![Correcting tracked Huh7 cells](docs/images/correct-real-huh7.jpg) | ![Lineage trees](docs/images/lineage.jpg) |
+| **Results** | **Comparing conditions** |
+| ![Measurements](docs/images/results.jpg) | ![Comparison](docs/images/compare.jpg) |
 
-### Interactive Correction Tools
-User-friendly interface for manual track editing, cell addition/deletion, and result validation.
+[See every screen](docs/GALLERY.md), including dark mode and phone.
 
-## Output & Export
+## Sample data
 
-- Trajectory Data: Complete cell tracks with speed, direction, and persistence metrics
-- Event Logs: Division and apoptosis events with timing and confidence scores
-- Morphology Reports: Quantitative shape analysis for each cell over time
-- Statistical Summaries: Condition comparisons with p-values and effect sizes
-- Visualization: Track overlays, migration plots, and event annotations
-- Multiple Formats: CSV, Excel, HDF5 for integration with other analysis tools
+`bio data list` shows the samples. The synthetic movies are generated on your computer with full
+known truth, including deaths. The real ones are downloaded from the Cell Tracking Challenge, with
+credit and terms shown beside each. See [THIRD_PARTY.md](THIRD_PARTY.md).
 
-## Designed for Researchers
+## More
 
-### Biologist-Friendly
-- Intuitive Python API requiring minimal programming experience
-- Interactive GUI for manual correction and exploration
-- Comprehensive documentation with example datasets
-- Pre-configured analysis pipelines for common experiments
+- [Guide](docs/GUIDE.md): preparing movies, choosing settings, correcting, exporting
+- [Architecture](docs/ARCHITECTURE.md): how it is built and why
+- [Contributing](CONTRIBUTING.md): running the tests
 
-### Computational Flexibility
-- Modular architecture for custom analysis workflows
-- Easy integration with existing Python scientific stacks
-- Extensible framework for adding new algorithms
-- Compatibility with common microscopy data formats
+## Licence
 
-## Contributing
+Copyright (c) 2025-2026 Elijah Manda. All rights reserved. The source is here to read; running,
+copying, changing or sharing it needs written permission. See [LICENSE](LICENSE). Third-party parts
+and data keep their own terms, listed in [THIRD_PARTY.md](THIRD_PARTY.md).
 
-We welcome contributions from the scientific community. Please see our contributing guidelines for:
-- Code standards following PEP 8
-- Testing requirements for new features
-- Documentation updates
-- Example datasets and use cases
-
-## License
-
-MIT License - see LICENSE file for complete details.
-
-## Authors
-
-- Elijah Manda - Initial implementation and core architecture
-
-## Acknowledgments
-
-This project builds upon open-source scientific Python libraries including OpenCV, NumPy, SciPy, Pandas, and the broader scientific Python ecosystem.
-
----
-
-Empowering biological discovery through computational microscopy
+Built with NumPy, SciPy, scikit-image, FastAPI and React.

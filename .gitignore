@@ -16,7 +16,7 @@ eggs/
 .eggs/
 lib/
 lib64/
-parts/
+/parts/
 sdist/
 var/
 wheels/
@@ -216,3 +216,9 @@ impl/
 synthetic_data/
 temp/
 data/
+
+# Front end
+node_modules/
+frontend/test-results/
+frontend/playwright-report/
+site/
