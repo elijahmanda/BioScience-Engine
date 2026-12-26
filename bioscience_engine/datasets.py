@@ -44,19 +44,19 @@ DATASETS: dict[str, Dataset] = {
         Dataset(
             "synthetic-demo", "Synthetic: dividing and dying nuclei",
             "40 frames, 2 channels, complete truth for masks, lineage, divisions and deaths.",
-            "nuclei", _MADE_HERE, "MIT, like the software",
+            "nuclei", _MADE_HERE, "Same licence as the software",
             synthetic=SyntheticConfig(seed=61, n_cells=24, death_rate=0.006),
         ),
         Dataset(
             "synthetic-crowded", "Synthetic: crowded nuclei",
             "30 frames, 70 cells that touch each other. A hard test for splitting and linking.",
-            "nuclei", _MADE_HERE, "MIT, like the software",
+            "nuclei", _MADE_HERE, "Same licence as the software",
             synthetic=SyntheticConfig(seed=8, n_frames=30, n_cells=70),
         ),
         Dataset(
             "synthetic-drift", "Synthetic: dim and drifting",
             "30 frames with few photons and a moving stage, to try drift correction.",
-            "nuclei", _MADE_HERE, "MIT, like the software",
+            "nuclei", _MADE_HERE, "Same licence as the software",
             synthetic=SyntheticConfig(seed=9, n_frames=30, photons=70, drift_px=2.5),
         ),
         Dataset(

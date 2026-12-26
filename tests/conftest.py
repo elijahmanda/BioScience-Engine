@@ -1,11 +1,8 @@
-from pathlib import Path
-
 import pytest
 
 from bioscience_engine import Config, run
+from bioscience_engine.datasets import movies_of
 from bioscience_engine.synthetic import simulate
-
-ARCHIVE = Path(__file__).parents[1] / "data" / "Fluo-C2DL-Huh7.zip"
 
 
 @pytest.fixture(scope="session")
@@ -20,9 +17,8 @@ def result(sample):
 
 
 @pytest.fixture(scope="session")
-def huh7(tmp_path_factory):
-    from bioscience_engine.benchmark import extract_huh7
-
-    if not ARCHIVE.exists():
-        pytest.skip("data/Fluo-C2DL-Huh7.zip is not here")
-    return extract_huh7(ARCHIVE, tmp_path_factory.mktemp("huh7"))
+def huh7():
+    ready = movies_of("huh7")
+    if not ready:
+        pytest.skip("get the real movies first: bio data get huh7")
+    return ready[0][0].parent

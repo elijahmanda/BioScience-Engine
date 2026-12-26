@@ -1,6 +1,6 @@
 """Take the pictures in docs/images: real screens of the real app, for the README and galleries.
 
-npm --prefix frontend ci && python tools/make_screenshots.py [--huh7 data/Fluo-C2DL-Huh7.zip]
+npm --prefix frontend ci && python tools/make_screenshots.py [--huh7 Fluo-C2DL-Huh7.zip]
 """
 
 from __future__ import annotations
@@ -28,7 +28,7 @@ PORT = 8441
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--huh7", type=Path, default=ROOT / "data/Fluo-C2DL-Huh7.zip")
+    parser.add_argument("--huh7", type=Path, help="use this zip instead of downloading")
     parser.add_argument("--out", type=Path, default=ROOT / "docs/images")
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)

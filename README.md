@@ -23,7 +23,7 @@ uploaded.
 
 ## Install
 
-Python 3.11 or newer.
+You need permission to run it: see [Licence](#licence). It needs Python 3.11 or newer.
 
 ```bash
 git clone https://github.com/elijahmanda/bioscience-engine
@@ -65,7 +65,7 @@ correction, so a result can be traced and repeated.
 ## How accurate it is
 
 Measured with the Cell Tracking Challenge scores, where 1 is perfect, using each preset's default
-settings. `bio benchmark --huh7 data/Fluo-C2DL-Huh7.zip` repeats the Huh7 and synthetic rows. For
+settings. `bio benchmark --huh7` downloads the Huh7 movies and repeats the Huh7 and synthetic rows. For
 the nuclei, get the data with `bio data get hela` or `gowt1`, then use `bio run` and `bio score`
 (`--margin 25` for HeLa, `50` for GOWT1).
 
@@ -116,4 +116,10 @@ credit and terms shown beside each. See [THIRD_PARTY.md](THIRD_PARTY.md).
 - [Architecture](docs/ARCHITECTURE.md): how it is built and why
 - [Contributing](CONTRIBUTING.md): running the tests
 
-MIT licensed. Built with NumPy, SciPy, scikit-image, FastAPI and React.
+## Licence
+
+Copyright (c) 2025-2026 Elijah Manda. All rights reserved. The source is here to read; running,
+copying, changing or sharing it needs written permission. See [LICENSE](LICENSE). Third-party parts
+and data keep their own terms, listed in [THIRD_PARTY.md](THIRD_PARTY.md).
+
+Built with NumPy, SciPy, scikit-image, FastAPI and React.

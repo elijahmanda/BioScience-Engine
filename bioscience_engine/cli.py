@@ -123,11 +123,12 @@ def cmd_benchmark(args) -> None:
     import numpy as np
 
     from . import benchmark as b
-    from .datasets import data_dir
+    from .datasets import fetch
 
     results: dict = {}
-    if args.huh7:
-        root = b.extract_huh7(args.huh7, data_dir() / "benchmark")
+    if args.huh7 is not None:
+        archive = Path(args.huh7) if args.huh7 else None
+        root = fetch("huh7", archive=archive)[0][0].parent
         for preset in args.presets:
             for sequence in ("01", "02"):
                 r = results[f"Huh7 {sequence}, {preset}"] = b.huh7(
@@ -234,7 +235,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--margin", type=int, default=0, help="px at the edge without truth")
 
     p = command("benchmark", cmd_benchmark, "Measure accuracy.")
-    p.add_argument("--huh7", type=Path, help="path to Fluo-C2DL-Huh7.zip")
+    p.add_argument(
+        "--huh7", nargs="?", const="", help="also score Huh7: downloaded, or from this zip"
+    )
     p.add_argument("--presets", nargs="+", choices=PRESETS, default=["cells"])
     p.add_argument("--movies", type=int, default=8, help="number of synthetic movies")
     p.add_argument("--json", type=Path)

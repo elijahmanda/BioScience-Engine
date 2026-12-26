@@ -1,8 +1,11 @@
 # Contributing
 
+The software is proprietary, so ask before you run or change it. See [LICENSE](LICENSE).
+
 ```bash
 pip install -e ".[dev,dl]"
-pytest -n auto                 # includes accuracy floors on real movies
+bio data get huh7              # once: real movies for the accuracy floors, else those tests skip
+pytest -n auto
 ruff check . && ruff format --check . && mypy
 
 cd frontend

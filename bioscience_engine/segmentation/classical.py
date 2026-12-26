@@ -277,7 +277,7 @@ register(
         name="nuclei",
         title="Adaptive nuclei",
         description="Blob seeds, watershed and a threshold per object. No download.",
-        code_licence="MIT",
+        code_licence="proprietary",
         weights_licence="none",
         run=lambda image, seed, cfg: nuclei(image, cfg),
     )
@@ -287,7 +287,7 @@ register(
         name="cells",
         title="Whole cells",
         description="Finds nuclei, then grows each over its cell body. No download.",
-        code_licence="MIT",
+        code_licence="proprietary",
         weights_licence="none",
         run=cells,
     )
